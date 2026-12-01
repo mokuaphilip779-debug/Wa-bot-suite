@@ -1,0 +1,24 @@
+# ── Node ─────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── Runtime data (never commit) ──────────────────────────────
+data/
+*.db
+*.db-wal
+*.db-shm
+sessions/
+
+# ── Secrets ──────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── OS / editor ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
