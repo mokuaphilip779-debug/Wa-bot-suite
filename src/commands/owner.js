@@ -152,13 +152,13 @@ const commands = {
       const n = ctx.args[1];
       if (!n) throw new Error('Usage: .sudo del 2547XXXXXXXX');
       const ok = sudo.remove(n);
-      await ctx.reply(ok ? `✅ Removed +${String(n).replace(/\D/g, '')} from sudo.` : 'That number was not a sudo user.');
+      await ctx.reply(ok ? `✅ Removed +${util.toIntl(n)} from sudo.` : 'That number was not a sudo user.');
       return;
     }
 
     if (arg.toLowerCase() === 'add' && ctx.args[1]) {
       sudo.add(ctx.args[1]);
-      await ctx.reply(`✅ Added +${String(ctx.args[1]).replace(/\D/g, '')} as sudo.`);
+      await ctx.reply(`✅ Added +${util.toIntl(ctx.args[1])} as sudo.`);
       return;
     }
 

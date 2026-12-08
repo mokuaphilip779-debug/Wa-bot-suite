@@ -5,6 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const Database = require('better-sqlite3');
 const config = require('./config');
+const phone = require('./lib/phone');
 
 fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
 
@@ -333,18 +334,18 @@ const sudo = {
     return db.prepare('SELECT number FROM sudo').all().map((r) => r.number);
   },
   add(number) {
-    const n = String(number || '').replace(/\D/g, '');
+    const n = phone.toIntl(number);
     if (!n) return false;
     db.prepare('INSERT OR IGNORE INTO sudo (number) VALUES (?)').run(n);
     return true;
   },
   remove(number) {
-    const n = String(number || '').replace(/\D/g, '');
+    const n = phone.toIntl(number);
     const info = db.prepare('DELETE FROM sudo WHERE number = ?').run(n);
     return info.changes > 0;
   },
   has(number) {
-    const n = String(number || '').replace(/\D/g, '');
+    const n = phone.toIntl(number);
     if (!n) return false;
     return !!db.prepare('SELECT 1 FROM sudo WHERE number = ?').get(n);
   },

@@ -21,7 +21,7 @@ services:
       - key: TMP_DIR
         value: /var/data/tmp
       - key: OWNER_NUMBER
-        value: "254115417774"
+        value: "254143242471"
       - key: OWNER_NAME
         value: Philo
       - key: OWNER_EMAIL
@@ -41,9 +41,9 @@ services:
       - key: PAYMENT_PROVIDER
         value: sendmoney
       - key: MPESA_SEND_MONEY_NUMBER
-        value: "0115417774"
+        value: "0143242471"
       - key: MPESA_SEND_MONEY_DISPLAY
-        value: "0115417774"
+        value: "0143242471"
       - key: MPESA_SEND_MONEY_NAME
         value: Philo
       - key: AI_PROVIDER

@@ -1,0 +1,54 @@
+WA BOT SUITE v3 — KATABUMP SETUP
+================================
+
+1. Upload this ZIP in the Katabump panel: Files tab -> Upload.
+2. Unzip it AT THE SERVER ROOT (/home/container), so that package.json
+   sits directly in /home/container/package.json — NOT in a subfolder.
+3. Startup tab:
+      Node.js version : 20
+      JS FILE         : src/index.js
+4. Copy .env.example to .env and fill in the values.
+   The storage paths are already set for Katabump:
+      DB_PATH=/home/container/data/bot.db
+      SESSIONS_DIR=/home/container/data/sessions
+      TMP_DIR=/home/container/data/tmp
+   Set PORT to the port the panel allocates (Network tab), else 3000.
+5. Start the server. Katabump runs "npm install" automatically on first start.
+
+OWNER NUMBER
+------------
+The owner is 254143242471. It is already the default in the code, so if you
+do not set OWNER_NUMBER at all, the owner is still correct.
+
+IMPORTANT: if you already have a .env on the server with the OLD number
+(the previous owner number), you must edit that .env too and restart. The .env on the
+server OVERRIDES the default in the code — leaving the old value there means
+the old number stays owner and the new one does not.
+
+The number is normalised, so any of these spellings are treated as the same
+person:  254143242471  +254143242471  00254143242471  0143242471
+
+RUNNING THE OWNER CHECK BY HAND
+-------------------------------
+In the Katabump console you can confirm what the bot resolved:
+      node -e "console.log(require('./src/config').owner.number)"
+It should print 254143242471.
+
+WHAT WILL NOT WORK ON KATABUMP
+------------------------------
+ffmpeg and yt-dlp are NOT installed on Katabump, and you cannot apt-get them.
+These commands will fail:
+   .play  .song  .video  .tiktok  .sticker  .textmaker  .tts  .movie
+Everything else (moderation, antilink, antidelete, auto status view,
+auto react, AI commands, the paywall) works.
+
+RENEW EVERY 4 DAYS
+------------------
+Free Katabump servers must be renewed every 4 days or they are suspended
+for a day and then PERMANENTLY DELETED — which wipes your database and
+every WhatsApp session. Set a phone reminder for every 3 days.
+
+WHATSAPP WARNING
+----------------
+This bot uses Baileys (WhatsApp Web automation), not the official API.
+WhatsApp can and does permanently ban numbers that use it. Use a spare SIM.

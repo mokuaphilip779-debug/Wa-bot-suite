@@ -122,9 +122,10 @@ async function dispatch({ sock, msg, userId, settings, groupSettings, groupMeta,
   const senderNumber = util.num(senderJid);
   const isSelf = !!msg.key.fromMe;
 
-  const ownerNumber = config.owner.number;
-  const isOwner = senderNumber === ownerNumber || isSelf;
-  const isSudo = db.sudo.has(senderNumber);
+  // Compare normalised forms so +254..., 254..., 00254... and 0... all match.
+  const ownerNumber = util.toIntl(config.owner.number);
+  const isOwner = util.sameNumber(senderNumber, ownerNumber) || isSelf;
+  const isSudo = db.sudo.has(util.toIntl(senderNumber));
   const isAdmin = isGroup ? await isGroupAdmin(senderJid) : false;
   const isBotAdmin = isGroup ? await botIsAdmin() : false;
 

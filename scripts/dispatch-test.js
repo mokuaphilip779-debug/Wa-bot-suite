@@ -281,12 +281,12 @@ const lastText = (sent) => {
   else fail(`non-owner .report: ${lastText(r.sent)}`);
 
   // Owner runs it
-  r = await run({ text: '.report', sender: '254115417774' });
+  r = await run({ text: '.report', sender: '254143242471' });
   if (lastText(r.sent).includes('Bot report')) pass('owner .report works');
   else fail(`owner .report: ${lastText(r.sent)}`);
 
   // Owner .sudo add
-  r = await run({ text: '.sudo add 254799999999', sender: '254115417774' });
+  r = await run({ text: '.sudo add 254799999999', sender: '254143242471' });
   if (lastText(r.sent).includes('sudo')) pass('.sudo add works');
   else fail(`.sudo add: ${lastText(r.sent)}`);
 
@@ -296,7 +296,7 @@ const lastText = (sent) => {
   else fail(`sudo user .report: ${lastText(r.sent)}`);
 
   // .autoreactch
-  r = await run({ text: '.autoreactch 🔥', sender: '254115417774' });
+  r = await run({ text: '.autoreactch 🔥', sender: '254143242471' });
   if (lastText(r.sent).includes('🔥')) pass('.autoreactch sets the emoji');
   else fail(`.autoreactch: ${lastText(r.sent)}`);
 

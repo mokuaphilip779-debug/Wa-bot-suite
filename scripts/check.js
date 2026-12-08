@@ -159,7 +159,7 @@ const config = require('../src/config');
 if (config.plan.priceKes === 100) pass('plan price is KES 100');
 else fail(`plan price is ${config.plan.priceKes}, expected 100`);
 
-if (config.payment.sendMoney.display === '0115417774') pass('Send Money number is 0115417774');
+if (config.payment.sendMoney.display === '0143242471') pass('Send Money number is 0143242471');
 else fail(`Send Money number is ${config.payment.sendMoney.display}`);
 
 if (config.owner.email === 'mokuaphilip779@gmail.com') pass('owner email correct');

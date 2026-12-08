@@ -25,7 +25,7 @@ const {
 const config = require('../config');
 const { users, deleted, groups, badwords, welcomes } = require('../db');
 const msgLib = require('../lib/msg');
-const { num } = require('../lib/util');
+const { num, sameNumber } = require('../lib/util');
 const commands = require('../commands');
 
 const logger = pino({ level: process.env.WA_LOG_LEVEL || 'warn' });
@@ -95,7 +95,7 @@ async function enforceGroupRules(session, msg, meta, gs, text) {
 
   // Admins and the owner are never moderated.
   if (isAdminIn(meta, senderJid)) return false;
-  if (senderNumber === config.owner.number) return false;
+  if (sameNumber(senderNumber, config.owner.number)) return false;
 
   const deleteIt = async (reason) => {
     try {

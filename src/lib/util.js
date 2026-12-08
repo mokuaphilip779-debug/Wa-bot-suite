@@ -2,6 +2,7 @@
 
 const axios = require('axios');
 const config = require('../config');
+const phone = require('./phone');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
@@ -189,5 +190,6 @@ function applyStyle(text, style) {
 
 module.exports = {
   get, post, download, esc, sleep, rand, randInt, hash32, num, jidOf, bytes, uptime,
-  fancy, smallCaps, flip, zalgo, applyStyle, FANCY_NAMES, STYLES, UA,
+  fancy, smallCaps, flip, zalgo, applyStyle, FANCY_NAMES, STYLES, UA, phone,
+  toIntl: phone.toIntl, sameNumber: phone.sameAs, toLocal: phone.toLocal,
 };

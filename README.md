@@ -179,7 +179,7 @@ git push -u origin main
 
 | Variable | Default | Notes |
 |---|---|---|
-| `OWNER_NUMBER` | `254115417774` | Digits only, full international |
+| `OWNER_NUMBER` | `254143242471` | Any spelling works: `+254...`, `254...`, `00254...`, `0...` are all normalised |
 | `OWNER_NAME` | `Philo` | Shown in `.menu` and `.owner` |
 | `OWNER_EMAIL` | `mokuaphilip779@gmail.com` | Shown on the subscribe page |
 | `BOT_NAME` | `BUG BOT` | |
@@ -202,8 +202,8 @@ git push -u origin main
 | Variable | Default | Notes |
 |---|---|---|
 | `PAYMENT_PROVIDER` | `sendmoney` | `sendmoney` \| `mpesa` \| `stripe` \| `manual` |
-| `MPESA_SEND_MONEY_NUMBER` | `0115417774` | Where users send money |
-| `MPESA_SEND_MONEY_DISPLAY` | `0115417774` | What they see on the page |
+| `MPESA_SEND_MONEY_NUMBER` | `0143242471` | Where users send money |
+| `MPESA_SEND_MONEY_DISPLAY` | `0143242471` | What they see on the page |
 | `MPESA_SEND_MONEY_NAME` | `Philo` | Name shown next to the number |
 
 ### AI
@@ -237,7 +237,7 @@ silently. `.tts` and `.traduc` work without a key (they use free endpoints).
 
 ### `sendmoney` — the default, no credentials needed
 
-The user sends **KES 100** via **M-Pesa → Send Money** to **0115417774**
+The user sends **KES 100** via **M-Pesa → Send Money** to **0143242471**
 (Philo), then pastes the M-Pesa confirmation code into the subscribe page.
 
 1. The code is stored against a pending payment.

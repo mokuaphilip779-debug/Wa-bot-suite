@@ -3,6 +3,7 @@
 require('dotenv').config();
 
 const path = require('path');
+const phone = require('./lib/phone');
 
 function bool(v, fallback = false) {
   if (v === undefined || v === null || v === '') return fallback;
@@ -26,7 +27,9 @@ const config = {
 
   /* ── owner / bot identity ─────────────────────────────────────────── */
   owner: {
-    number: (process.env.OWNER_NUMBER || '254115417774').replace(/\D/g, ''),
+    // Normalised to bare international digits, so "+254...", "254...",
+    // "00254..." and the local "0..." form all resolve to the same value.
+    number: phone.toIntl(process.env.OWNER_NUMBER || '254143242471'),
     name: process.env.OWNER_NAME || 'Philo',
     email: process.env.OWNER_EMAIL || 'mokuaphilip779@gmail.com',
   },
@@ -54,8 +57,8 @@ const config = {
     // M-Pesa Send Money (person-to-person). Default flow: user sends KES to
     // this number, then submits the M-Pesa confirmation code on the site.
     sendMoney: {
-      number: (process.env.MPESA_SEND_MONEY_NUMBER || '0115417774').replace(/\D/g, ''),
-      display: process.env.MPESA_SEND_MONEY_DISPLAY || '0115417774',
+      number: phone.toIntl(process.env.MPESA_SEND_MONEY_NUMBER || '0143242471'),
+      display: process.env.MPESA_SEND_MONEY_DISPLAY || '0143242471',
       name: process.env.MPESA_SEND_MONEY_NAME || 'Philo',
     },
 
