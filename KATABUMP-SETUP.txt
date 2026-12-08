@@ -34,6 +34,41 @@ In the Katabump console you can confirm what the bot resolved:
       node -e "console.log(require('./src/config').owner.number)"
 It should print 254143242471.
 
+LINKING: PAIRING CODE INSTEAD OF QR
+-----------------------------------
+By default the bot shows a QR code to scan. To link by typing an 8-digit
+code on the phone instead, set this in .env:
+
+      PAIRING_CODE=true
+      PAIRING_NUMBER=254143242471
+
+Then restart. The console prints the code and the steps:
+
+      WHATSAPP PAIRING CODE
+      Number : +254143242471
+      Code   : 1234-5678
+
+      On the phone:
+        1. Open WhatsApp
+        2. Settings -> Linked devices
+        3. Tap "Link a device"
+        4. Tap "Link with phone number instead"
+        5. Enter the code: 1234-5678
+
+Leave PAIRING_CODE=false (or unset) to keep the QR.
+
+Once linked, the session is saved in SESSIONS_DIR and the bot reconnects on
+its own after a restart - no code and no QR again.
+
+PROFILE PICTURE
+---------------
+On the first successful link the bot sets its WhatsApp profile picture from
+assets/profile.jpg (included in this ZIP). To skip it:
+
+      SET_PROFILE_PIC=false
+
+If the file is missing or the upload fails, the bot logs it and carries on.
+
 WHAT WILL NOT WORK ON KATABUMP
 ------------------------------
 ffmpeg and yt-dlp are NOT installed on Katabump, and you cannot apt-get them.

@@ -25,10 +25,32 @@ const {
 const config = require('../config');
 const { users, deleted, groups, badwords, welcomes } = require('../db');
 const msgLib = require('../lib/msg');
-const { num, sameNumber } = require('../lib/util');
+const { num, sameNumber, phone } = require('../lib/util');
 const commands = require('../commands');
 
 const logger = pino({ level: process.env.WA_LOG_LEVEL || 'warn' });
+
+/**
+ * Print the pairing code and the steps to use it, clearly, in the console.
+ * Shown when the bot links by code instead of by QR.
+ */
+function printPairingInstructions(code, number) {
+  const pretty = String(code).replace(/^(\d{4})(\d{4})$/, '$1-$2');
+  const line = '─'.repeat(60);
+  console.log(`\n${line}`);
+  console.log('  WHATSAPP PAIRING CODE');
+  console.log(line);
+  console.log(`  Number : +${phone.toIntl(number)}`);
+  console.log(`  Code   : ${pretty}`);
+  console.log('');
+  console.log('  On the phone:');
+  console.log('    1. Open WhatsApp');
+  console.log('    2. Settings → Linked devices');
+  console.log('    3. Tap "Link a device"');
+  console.log('    4. Tap "Link with phone number instead"');
+  console.log(`    5. Enter the code: ${pretty}`);
+  console.log(`${line}\n`);
+}
 
 /** userId -> Session */
 const sessions = new Map();
@@ -172,6 +194,8 @@ class Session {
     this.stopped = false;
     this.listeners = new Set();
     this.groupMetaCache = new Map();
+    this.pairingMode = false;
+    this.profilePicDone = false;
   }
 
   emit(event) {
@@ -250,14 +274,20 @@ class Session {
     users.setWaStatus(this.userId, 'pairing');
     this.emit({ type: 'status', status: 'pairing' });
 
-    if (phoneNumber && !state.creds.registered) {
-      try {
-        const code = await this.sock.requestPairingCode(String(phoneNumber).replace(/\D/g, ''));
-        this.pairingCode = code;
-        this.emit({ type: 'pairing-code', code });
-      } catch (err) {
-        this.emit({ type: 'error', message: `Pairing code failed: ${err.message}` });
-      }
+    /* ── Linking mode: pairing code or QR ─────────────────────────────
+     * PAIRING_CODE=true links by typing an 8-digit code on the phone.
+     * Otherwise the QR is shown, exactly as before. Passing an explicit
+     * phoneNumber (the dashboard's "Get pairing code" button) always
+     * uses a pairing code for that number.
+     * ──────────────────────────────────────────────────────────────── */
+    this.pairingMode = config.wa.pairingCode || !!phoneNumber;
+    const pairNumber = phoneNumber || (config.wa.pairingCode ? config.wa.pairingNumber : null);
+
+    if (pairNumber && !state.creds.registered) {
+      // Baileys needs the socket to be up before it will issue a code.
+      setTimeout(() => {
+        this.requestPairing(pairNumber).catch(() => {});
+      }, 3000);
     }
 
     this.sock.ev.on('creds.update', saveCreds);
@@ -266,10 +296,15 @@ class Session {
       const { connection, lastDisconnect, qr } = update;
 
       if (qr) {
-        try {
-          this.qrDataUrl = await QRCode.toDataURL(qr, { margin: 1, width: 320 });
-          this.emit({ type: 'qr', qr: this.qrDataUrl });
-        } catch { /* ignore */ }
+        if (this.pairingMode) {
+          // Pairing-code mode: the code is what the user types, so the QR
+          // is deliberately not shown.
+        } else {
+          try {
+            this.qrDataUrl = await QRCode.toDataURL(qr, { margin: 1, width: 320 });
+            this.emit({ type: 'qr', qr: this.qrDataUrl });
+          } catch { /* ignore */ }
+        }
       }
 
       if (connection === 'open') {
@@ -284,6 +319,8 @@ class Session {
         if (getSettings(this.userId).alwaysOnline) {
           try { await this.sock.sendPresenceUpdate('available'); } catch { /* ignore */ }
         }
+        // Set the WhatsApp profile picture once, on the first link.
+        this.applyProfilePicture().catch(() => {});
       }
 
       if (connection === 'close') {
@@ -489,6 +526,49 @@ class Session {
     try {
       fs.rmSync(this.authDir(), { recursive: true, force: true });
     } catch { /* ignore */ }
+  }
+
+  /**
+   * Ask WhatsApp for an 8-digit pairing code for `number`.
+   * The user types it on the phone instead of scanning a QR.
+   */
+  async requestPairing(number) {
+    if (!this.sock) return;
+    try {
+      const code = await this.sock.requestPairingCode(String(number).replace(/\D/g, ''));
+      this.pairingCode = code;
+      this.emit({ type: 'pairing-code', code });
+      printPairingInstructions(code, number);
+    } catch (err) {
+      this.emit({ type: 'error', message: `Pairing code failed: ${err.message}` });
+      console.error(`[wa] Pairing code request failed: ${err.message}`);
+    }
+  }
+
+  /**
+   * Set the WhatsApp profile picture from assets/profile.jpg.
+   * Runs once per process, only when the file exists and the socket is open.
+   * Never throws — a failure is logged and the bot carries on.
+   */
+  async applyProfilePicture() {
+    if (!config.wa.setProfilePic) return;
+    if (this.profilePicDone) return;
+    if (!this.sock || this.status !== 'connected') return;
+
+    const file = config.wa.profilePicPath;
+    if (!fs.existsSync(file)) {
+      console.log(`[wa] Profile picture skipped — ${file} not found.`);
+      return;
+    }
+
+    try {
+      const buf = fs.readFileSync(file);
+      await this.sock.updateProfilePicture(this.sock.user.id, buf);
+      this.profilePicDone = true;
+      console.log(`[wa] Profile picture updated from ${path.basename(file)}.`);
+    } catch (err) {
+      console.error(`[wa] Profile picture update failed: ${err.message}`);
+    }
   }
 
   async sendText(jid, text) {

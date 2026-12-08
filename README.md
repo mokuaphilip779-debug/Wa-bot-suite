@@ -189,6 +189,39 @@ git push -u origin main
 | `BOT_CHANNEL` | empty | WhatsApp channel link |
 | `SUPPORT_GROUP` | empty | Group invite link |
 
+### WhatsApp linking
+
+| Variable | Default | Notes |
+|---|---|---|
+| `PAIRING_CODE` | `false` | `true` links by typing an 8-digit code on the phone instead of scanning a QR |
+| `PAIRING_NUMBER` | `OWNER_NUMBER` | The number the pairing code is requested for |
+| `SET_PROFILE_PIC` | `true` | Set the WhatsApp profile picture from `assets/profile.jpg` on first link |
+| `PROFILE_PIC_PATH` | `assets/profile.jpg` | Override the profile picture file |
+
+**Linking by pairing code.** Set `PAIRING_CODE=true` and restart. The console
+prints the code and the steps:
+
+```
+WHATSAPP PAIRING CODE
+Number : +254143242471
+Code   : 1234-5678
+
+On the phone:
+  1. Open WhatsApp
+  2. Settings → Linked devices
+  3. Tap "Link a device"
+  4. Tap "Link with phone number instead"
+  5. Enter the code: 1234-5678
+```
+
+Leave it `false` to keep the QR. Either way the session is saved in
+`SESSIONS_DIR`, so after the first link the bot reconnects on its own.
+
+**Profile picture.** On the first successful link the bot uploads
+`assets/profile.jpg` as its WhatsApp profile picture. It only runs when the
+file exists and the socket is open, and a failure is logged rather than
+crashing the bot. Set `SET_PROFILE_PIC=false` to skip it.
+
 ### Plan
 
 | Variable | Default |

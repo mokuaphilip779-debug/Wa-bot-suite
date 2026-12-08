@@ -43,6 +43,18 @@ const config = {
     supportGroup: process.env.SUPPORT_GROUP || '',
   },
 
+  /* ── WhatsApp linking ─────────────────────────────────────────────── */
+  wa: {
+    // true  = link by typing an 8-digit code on the phone (no QR)
+    // false = link by scanning a QR code (default)
+    pairingCode: bool(process.env.PAIRING_CODE, false),
+    // The number the pairing code is requested for. Defaults to the owner.
+    pairingNumber: phone.toIntl(process.env.PAIRING_NUMBER || process.env.OWNER_NUMBER || '254143242471'),
+    // Set the WhatsApp profile picture from assets/profile.jpg on connect.
+    setProfilePic: bool(process.env.SET_PROFILE_PIC, true),
+    profilePicPath: process.env.PROFILE_PIC_PATH || path.join(__dirname, '..', 'assets', 'profile.jpg'),
+  },
+
   /* ── subscription ─────────────────────────────────────────────────── */
   plan: {
     days: int(process.env.PLAN_DAYS, 30),
