@@ -2,7 +2,7 @@ services:
   - type: web
     name: wa-bot-suite
     runtime: docker
-    plan: starter
+    plan: free
     region: oregon
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
